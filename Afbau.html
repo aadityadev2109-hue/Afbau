@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hund's Rule Orbital Visualizer Engine</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;800&family=Plus+Jakarta+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #060913;
+            --bg-card: rgba(13, 20, 36, 0.85);
+            --border-glow: rgba(56, 189, 248, 0.3);
+            --accent-cyan: #38bdf8;
+            --accent-purple: #c084fc;
+            --accent-pink: #f472b6;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --spin-up: #38bdf8;
+            --spin-down: #f472b6;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-primary);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 2rem 1rem;
+            background-image: 
+                radial-gradient(circle at 20% 20%, rgba(56, 189, 248, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(192, 132, 252, 0.1) 0%, transparent 50%);
+        }
+
+        .container {
+            width: 100%;
+            max-width: 950px;
+            background: var(--bg-card);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--border-glow);
+            border-radius: 24px;
+            padding: 2.5rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7),
+                        0 0 30px rgba(56, 189, 248, 0.15);
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        h1 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2.2rem;
+            font-weight: 800;
+            letter-spacing: 2px;
+            background: linear-gradient(135deg, var(--accent-cyan), var(--accent-purple));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.5rem;
+            text-transform: uppercase;
+        }
+
+        header p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            letter-spacing: 1px;
+        }
+
+        .rule-banner {
+            background: rgba(56, 189, 248, 0.05);
+            border: 1px dashed var(--accent-cyan);
+            padding: 1rem 1.5rem;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            color: #cbd5e1;
+            margin-bottom: 2rem;
+            line-height: 1.5;
+        }
+
+        .rule-banner span {
+            color: var(--accent-cyan);
+            font-weight: 700;
+        }
+
+        .input-section {
+            display: flex;
+            flex-direction: column;
+            gap: 1.2rem;
+            background: rgba(255, 255, 255, 0.02);
+            padding: 1.5rem;
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            margin-bottom: 2rem;
+        }
+
+        .input-group {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        label {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.85rem;
+            color: var(--accent-cyan);
+            letter-spacing: 1px;
+            white-space: nowrap;
+        }
+
+        input[type="number"] {
+            width: 100%;
+            background: rgba(8, 11, 19, 0.8);
+            border: 1px solid var(--border-glow);
+            border-radius: 12px;
+            padding: 0.8rem 1.2rem;
+            color: #fff;
+            font-size: 1.2rem;
+            font-weight: 700;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        input[type="number"]:focus {
+            border-color: var(--accent-cyan);
+            box-shadow: 0 0 15px rgba(56, 189, 248, 0.3);
+        }
+
+        input[type="range"] {
+            width: 100%;
+            accent-color: var(--accent-cyan);
+            cursor: pointer;
+        }
+
+        .element-summary {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            padding: 1.2rem;
+            border-radius: 16px;
+            margin-bottom: 2rem;
+        }
+
+        .symbol-box {
+            width: 65px;
+            height: 65px;
+            background: linear-gradient(135deg, rgba(56, 189, 248, 0.15), rgba(192, 132, 252, 0.15));
+            border: 1px solid var(--accent-cyan);
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Orbitron', sans-serif;
+            flex-shrink: 0;
+        }
+
+        .symbol-box .z-num {
+            font-size: 0.65rem;
+            color: var(--accent-cyan);
+        }
+
+        .symbol-box .sym {
+            font-size: 1.6rem;
+            font-weight: 800;
+            color: #fff;
+        }
+
+        .element-details h2 {
+            font-size: 1.4rem;
+            font-weight: 700;
+        }
+
+        .element-details p {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            margin-top: 0.2rem;
+        }
+
+        .orbital-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .subshell-group {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 16px;
+            padding: 1.2rem 1.5rem;
+            position: relative;
+        }
+
+        .subshell-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .subshell-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.9rem;
+            color: var(--accent-purple);
+            letter-spacing: 1px;
+        }
+
+        .subshell-count {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        .boxes-container {
+            display: flex;
+            gap: 0.8rem;
+            flex-wrap: wrap;
+        }
+
+        .orbital-box {
+            width: 55px;
+            height: 60px;
+            background: rgba(8, 11, 19, 0.9);
+            border: 1.5px solid rgba(255, 255, 255, 0.15);
+            border-radius: 10px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 4px;
+            position: relative;
+            box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.5);
+            transition: all 0.3s ease;
+        }
+
+        .orbital-box.active {
+            border-color: var(--accent-cyan);
+            box-shadow: 0 0 10px rgba(56, 189, 248, 0.2);
+        }
+
+        .orbital-label {
+            position: absolute;
+            bottom: -20px;
+            font-size: 0.65rem;
+            color: var(--text-muted);
+            font-family: monospace;
+        }
+
+        .arrow {
+            font-size: 1.5rem;
+            font-weight: 900;
+            line-height: 1;
+            user-select: none;
+        }
+
+        .arrow-up {
+            color: var(--spin-up);
+            text-shadow: 0 0 8px rgba(56, 189, 248, 0.6);
+        }
+
+        .arrow-down {
+            color: var(--spin-down);
+            text-shadow: 0 0 8px rgba(244, 114, 182, 0.6);
+        }
+
+        @media (max-width: 600px) {
+            .container { padding: 1.5rem; }
+            h1 { font-size: 1.5rem; }
+            .orbital-box { width: 45px; height: 50px; }
+            .arrow { font-size: 1.2rem; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>Hund's Rule Engine</h1>
+        <p>Orbital Box Diagram & Electron Spin Visualizer (Z = 1 to 118)</p>
+    </header>
+
+    <div class="rule-banner">
+        <span>HUND'S RULE LOGIC:</span> Every orbital in a subshell is singly occupied with one spin-up electron (↑) before any orbital is doubly occupied with a spin-down electron (↓).
+    </div>
+
+    <div class="input-section">
+        <div class="input-group">
+            <label for="atomicNum">ATOMIC NUMBER (Z):</label>
+            <input type="number" id="atomicNum" min="1" max="118" value="8">
+        </div>
+        <input type="range" id="atomicRange" min="1" max="118" value="8">
+    </div>
+
+    <div class="element-summary">
+        <div class="symbol-box">
+            <span class="z-num" id="outZ">8</span>
+            <span class="sym" id="outSymbol">O</span>
+        </div>
+        <div class="element-details">
+            <h2 id="outName">Oxygen</h2>
+            <p id="outConfig">Configuration: 1s² 2s² 2p⁴</p>
+        </div>
+    </div>
+
+    <div class="orbital-grid" id="orbitalGrid">
+        <!-- Orbital groups injected here -->
+    </div>
+</div>
+
+<script>
+    const elements = [
+        "", "Hydrogen", "Helium", "Lithium", "Beryllium", "Boron", "Carbon", "Nitrogen", "Oxygen", "Fluorine", "Neon",
+        "Sodium", "Magnesium", "Aluminium", "Silicon", "Phosphorus", "Sulfur", "Chlorine", "Argon", "Potassium", "Calcium",
+        "Scandium", "Titanium", "Vanadium", "Chromium", "Manganese", "Iron", "Cobalt", "Nickel", "Copper", "Zinc",
+        "Gallium", "Germanium", "Arsenic", "Selenium", "Bromine", "Krypton", "Rubidium", "Strontium", "Yttrium", "Zirconium",
+        "Niobium", "Molybdenum", "Technetium", "Ruthenium", "Rhodium", "Palladium", "Silver", "Cadmium", "Indium", "Tin",
+        "Antimony", "Tellurium", "Iodine", "Xenon", "Caesium", "Barium", "Lanthanum", "Cerium", "Praseodymium", "Neodymium",
+        "Promethium", "Samarium", "Europium", "Gadolinium", "Terbium", "Dysprosium", "Holmium", "Erbium", "Thulium", "Ytterbium",
+        "Lutetium", "Hafnium", "Tantalum", "Tungsten", "Rhenium", "Osmium", "Iridium", "Platinum", "Gold", "Mercury",
+        "Thallium", "Lead", "Bismuth", "Polonium", "Astatine", "Radon", "Francium", "Radium", "Actinium", "Thorium",
+        "Protactinium", "Uranium", "Neptunium", "Plutonium", "Americium", "Curium", "Berkelium", "Californium", "Einsteinium", "Fermium",
+        "Mendelevium", "Nobelium", "Lawrencium", "Rutherfordium", "Dubnium", "Seaborgium", "Bohrium", "Hassium", "Meitnerium", "Darmstadtium",
+        "Roentgenium", "Copernicium", "Nihonium", "Flerovium", "Moscovium", "Livermorium", "Tennessine", "Oganesson"
+    ];
+
+    const symbols = [
+        "", "H", "He", "Li", "Be", "B", "C", "N", "O", "F", "Ne",
+        "Na", "Mg", "Al", "Si", "P", "S", "Cl", "Ar", "K", "Ca",
+        "Sc", "Ti", "V", "Cr", "Mn", "Fe", "Co", "Ni", "Cu", "Zn",
+        "Ga", "Ge", "As", "Se", "Br", "Kr", "Rb", "Sr", "Y", "Zr",
+        "Nb", "Mo", "Tc", "Ru", "Rh", "Pd", "Ag", "Cd", "In", "Sn",
+        "Sb", "Te", "I", "Xe", "Cs", "Ba", "La", "Ce", "Pr", "Nd",
+        "Pm", "Sm", "Eu", "Gd", "Tb", "Dy", "Ho", "Er", "Tm", "Yb",
+        "Lu", "Hf", "Ta", "W", "Re", "Os", "Ir", "Pt", "Au", "Hg",
+        "Tl", "Pb", "Bi", "Po", "At", "Rn", "Fr", "Ra", "Ac", "Th",
+        "Pa", "U", "Np", "Pu", "Am", "Cm", "Bk", "Cf", "Es", "Fm",
+        "Md", "No", "Lr", "Rf", "Db", "Sg", "Bh", "Hs", "Mt", "Ds",
+        "Rg", "Cn", "Nh", "Fl", "Mc", "Lv", "Ts", "Og"
+    ];
+
+    const subshellSequence = [
+        { name: "1s", type: "s", boxes: 1, max: 2, labels: ["1s"] },
+        { name: "2s", type: "s", boxes: 1, max: 2, labels: ["2s"] },
+        { name: "2p", type: "p", boxes: 3, max: 6, labels: ["2px", "2py", "2pz"] },
+        { name: "3s", type: "s", boxes: 1, max: 2, labels: ["3s"] },
+        { name: "3p", type: "p", boxes: 3, max: 6, labels: ["3px", "3py", "3pz"] },
+        { name: "4s", type: "s", boxes: 1, max: 2, labels: ["4s"] },
+        { name: "3d", type: "d", boxes: 5, max: 10, labels: ["3d1", "3d2", "3d3", "3d4", "3d5"] },
+        { name: "4p", type: "p", boxes: 3, max: 6, labels: ["4px", "4py", "4pz"] },
+        { name: "5s", type: "s", boxes: 1, max: 2, labels: ["5s"] },
+        { name: "4d", type: "d", boxes: 5, max: 10, labels: ["4d1", "4d2", "4d3", "4d4", "4d5"] },
+        { name: "5p", type: "p", boxes: 3, max: 6, labels: ["5px", "5py", "5pz"] },
+        { name: "6s", type: "s", boxes: 1, max: 2, labels: ["6s"] },
+        { name: "4f", type: "f", boxes: 7, max: 14, labels: ["4f1", "4f2", "4f3", "4f4", "4f5", "4f6", "4f7"] },
+        { name: "5d", type: "d", boxes: 5, max: 10, labels: ["5d1", "5d2", "5d3", "5d4", "5d5"] },
+        { name: "6p", type: "p", boxes: 3, max: 6, labels: ["6px", "6py", "6pz"] },
+        { name: "7s", type: "s", boxes: 1, max: 2, labels: ["7s"] },
+        { name: "5f", type: "f", boxes: 7, max: 14, labels: ["5f1", "5f2", "5f3", "5f4", "5f5", "5f6", "5f7"] },
+        { name: "6d", type: "d", boxes: 5, max: 10, labels: ["6d1", "6d2", "6d3", "6d4", "6d5"] },
+        { name: "7p", type: "p", boxes: 3, max: 6, labels: ["7px", "7py", "7pz"] }
+    ];
+
+    const inputNum = document.getElementById('atomicNum');
+    const inputRange = document.getElementById('atomicRange');
+    const outZ = document.getElementById('outZ');
+    const outSymbol = document.getElementById('outSymbol');
+    const outName = document.getElementById('outName');
+    const outConfig = document.getElementById('outConfig');
+    const orbitalGrid = document.getElementById('orbitalGrid');
+
+    function updateApp(z) {
+        if (z < 1) z = 1;
+        if (z > 118) z = 118;
+
+        inputNum.value = z;
+        inputRange.value = z;
+
+        outZ.textContent = z;
+        outSymbol.textContent = symbols[z] || "??";
+        outName.textContent = elements[z] || "Unknown";
+
+        let remaining = z;
+        let activeSubshells = [];
+        let configStringList = [];
+
+        for (let sub of subshellSequence) {
+            if (remaining <= 0) break;
+
+            let count = Math.min(remaining, sub.max);
+            remaining -= count;
+
+            configStringList.push(`${sub.name}<sup>${count}</sup>`);
+
+            // Apply Hund's Rule for orbital box population
+            let boxState = Array(sub.boxes).fill(0); // 0 = empty, 1 = up (↑), 2 = paired (↑↓)
+
+            // Step 1: Fill each orbital with 1 electron first (Spin Up ↑)
+            for (let i = 0; i < count && i < sub.boxes; i++) {
+                boxState[i] = 1;
+            }
+
+            // Step 2: If electrons remain, pair them up (Spin Down ↓)
+            if (count > sub.boxes) {
+                let pairedCount = count - sub.boxes;
+                for (let i = 0; i < pairedCount; i++) {
+                    boxState[i] = 2;
+                }
+            }
+
+            activeSubshells.push({
+                ...sub,
+                electronCount: count,
+                boxState: boxState
+            });
+        }
+
+        outConfig.innerHTML = "Configuration: " + configStringList.join(" ");
+
+        // Render Orbital Grid
+        orbitalGrid.innerHTML = "";
+        activeSubshells.forEach(sub => {
+            const groupEl = document.createElement('div');
+            groupEl.className = 'subshell-group';
+
+            let boxesHTML = "";
+            sub.boxState.forEach((state, idx) => {
+                let arrowsHTML = "";
+                if (state === 1) {
+                    arrowsHTML = `<span class="arrow arrow-up">↑</span>`;
+                } else if (state === 2) {
+                    arrowsHTML = `<span class="arrow arrow-up">↑</span><span class="arrow arrow-down">↓</span>`;
+                }
+
+                boxesHTML += `
+                    <div class="orbital-box ${state > 0 ? 'active' : ''}">
+                        ${arrowsHTML}
+                        <span class="orbital-label">${sub.labels[idx]}</span>
+                    </div>
+                `;
+            });
+
+            groupEl.innerHTML = `
+                <div class="subshell-header">
+                    <span class="subshell-title">Subshell ${sub.name}</span>
+                    <span class="subshell-count">${sub.electronCount} / ${sub.max} Electrons</span>
+                </div>
+                <div class="boxes-container">
+                    ${boxesHTML}
+                </div>
+            `;
+
+            orbitalGrid.appendChild(groupEl);
+        });
+    }
+
+    inputNum.addEventListener('input', (e) => updateApp(parseInt(e.target.value) || 1));
+    inputRange.addEventListener('input', (e) => updateApp(parseInt(e.target.value)));
+
+    // Initial load for Oxygen (Z=8)
+    updateApp(8);
+</script>
+
+</body>
+</html>
